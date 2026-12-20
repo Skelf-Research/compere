@@ -35,7 +35,7 @@ def _get_secret_key() -> str:
     if not secret_key:
         raise RuntimeError(
             "SECRET_KEY environment variable is required for authentication. "
-            "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(32))\""
+            'Generate one with: python -c "import secrets; print(secrets.token_urlsafe(32))"'
         )
     return secret_key
 

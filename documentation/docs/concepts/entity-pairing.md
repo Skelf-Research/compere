@@ -44,10 +44,13 @@ The default threshold is 200 rating points.
 To prevent repetitive pairings, Compere excludes recent opponents:
 
 ```python
-recent_comparisons = db.query(Comparison).filter(
-    (Comparison.entity1_id == entity1.id) |
-    (Comparison.entity2_id == entity1.id)
-).order_by(Comparison.created_at.desc()).limit(5).all()
+recent_comparisons = (
+    db.query(Comparison)
+    .filter((Comparison.entity1_id == entity1.id) | (Comparison.entity2_id == entity1.id))
+    .order_by(Comparison.created_at.desc())
+    .limit(5)
+    .all()
+)
 
 # Exclude recently compared opponents
 non_recent = [e for e in remaining if e.id not in recent_opponent_ids]
