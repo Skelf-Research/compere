@@ -2,7 +2,7 @@
 name = "compere"
 version = "0.1.0"
 description = "An advanced comparative rating system that leverages Multi-Armed Bandit (MAB) algorithms and Elo ratings to provide fair and efficient entity comparisons."
-authors = [{ name = "Dipankar Sarkar", email = "me@dipankar.name" }]
+authors = [{ name = "Dipankar Sarkar", email = "25072+dipankar@users.noreply.github.com" }]
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
