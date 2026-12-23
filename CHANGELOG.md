@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- The database password is redacted from the startup log and from the invalid `DATABASE_URL` validation error.
+
 ## [0.2.0] - 2024-12-XX
 
 ### 🚀 Major Features Added
