@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- `compere --version`, and `/health` reports the package version (#27).
+
 ## [0.2.0] - 2024-12-XX
 
 ### 🚀 Major Features Added

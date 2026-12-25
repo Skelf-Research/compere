@@ -12,11 +12,17 @@ from click.testing import CliRunner
 # Add the compere package to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from compere import __version__
 from compere.cli import main
 
 
 class TestCLI:
     """Test CLI commands"""
+
+    def test_cli_version(self):
+        result = CliRunner().invoke(main, ["--version"])
+        assert result.exit_code == 0
+        assert result.output.strip() == f"compere, version {__version__}"
 
     def test_cli_help(self):
         """Test CLI help output"""
