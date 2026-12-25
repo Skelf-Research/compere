@@ -12,6 +12,24 @@ from typing import Any
 _config: dict[str, Any] | None = None
 
 
+def redact_database_url(url: str) -> str:
+    """Return the database URL with any password replaced by ``***``.
+
+    Use this whenever a database URL is logged or shown.
+    """
+    scheme, sep, rest = url.partition("://")
+    if not sep:
+        return url
+    netloc, slash, path = rest.partition("/")
+    userinfo, at, hostport = netloc.rpartition("@")
+    if not at:
+        return url
+    user, colon, _password = userinfo.partition(":")
+    if not colon:
+        return url
+    return f"{scheme}://{user}:***@{hostport}{slash}{path}"
+
+
 def validate_environment() -> dict[str, Any]:
     """Validate environment variables and dependencies"""
     config = {}
@@ -24,7 +42,7 @@ def validate_environment() -> dict[str, Any]:
 
     # Validate database URL format
     if not database_url.startswith(("sqlite://", "postgresql://", "mysql://")):
-        errors.append(f"Invalid DATABASE_URL format: {database_url}")
+        errors.append(f"Invalid DATABASE_URL format: {redact_database_url(database_url)}")
 
     # ELO K-factor validation
     try:
