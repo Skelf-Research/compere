@@ -73,6 +73,39 @@ class TestValidateEnvironment:
             config = validate_environment()
             assert any("ELO_K_FACTOR must be a valid number" in e for e in config["validation_errors"])
 
+    @pytest.mark.parametrize(
+        "variable",
+        [
+            "ELO_K_FACTOR",
+            "RATE_LIMIT_REQUESTS",
+            "RATE_LIMIT_WINDOW",
+            "ELO_INITIAL_RATING",
+            "UCB_EXPLORATION_CONSTANT",
+            "UCB_UNEXPLORED_WEIGHT",
+            "PAIRING_UCB_WEIGHT",
+            "PAIRING_SIMILARITY_WEIGHT",
+            "PAIRING_RANDOM_WEIGHT",
+            "PAIRING_RATING_THRESHOLD",
+            "RECENT_COMPARISON_LIMIT",
+            "ACCESS_TOKEN_EXPIRE_MINUTES",
+        ],
+    )
+    def test_invalid_numeric_environment_variable_is_reported(self, variable):
+        """Invalid numeric values should be collected as validation errors."""
+        with patch.dict(os.environ, {variable: "abc"}, clear=True):
+            config = validate_environment()
+
+        assert config["validation_passed"] is False
+        assert any(variable in error for error in config["validation_errors"])
+
+    def test_multiple_invalid_numeric_values_are_all_reported(self):
+        """Validation should keep going after an invalid numeric value."""
+        variables = {"RATE_LIMIT_REQUESTS": "abc", "ELO_INITIAL_RATING": "abc", "ACCESS_TOKEN_EXPIRE_MINUTES": "abc"}
+        with patch.dict(os.environ, variables, clear=True):
+            config = validate_environment()
+
+        assert all(any(variable in error for error in config["validation_errors"]) for variable in variables)
+
     def test_high_elo_k_factor_warning(self):
         """Test warning for unusually high ELO K-factor"""
         with patch.dict(os.environ, {"ELO_K_FACTOR": "150"}, clear=True):

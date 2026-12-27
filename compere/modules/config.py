@@ -12,6 +12,16 @@ from typing import Any
 _config: dict[str, Any] | None = None
 
 
+def _read_number(name: str, default: int | float, cast: type[int] | type[float], errors: list[str]) -> int | float:
+    """Read a numeric environment variable, recording invalid values for validation."""
+    try:
+        return cast(os.getenv(name, str(default)))
+    except ValueError:
+        expected = "a whole number" if cast is int else "a valid number"
+        errors.append(f"{name} must be {expected}")
+        return default
+
+
 def validate_environment() -> dict[str, Any]:
     """Validate environment variables and dependencies"""
     config = {}
@@ -27,15 +37,12 @@ def validate_environment() -> dict[str, Any]:
         errors.append(f"Invalid DATABASE_URL format: {database_url}")
 
     # ELO K-factor validation
-    try:
-        k_factor = float(os.getenv("ELO_K_FACTOR", "32.0"))
-        if k_factor <= 0:
-            errors.append("ELO_K_FACTOR must be positive")
-        elif k_factor > 100:
-            warnings.append(f"ELO_K_FACTOR ({k_factor}) is unusually high")
-        config["elo_k_factor"] = k_factor
-    except ValueError:
-        errors.append("ELO_K_FACTOR must be a valid number")
+    k_factor = _read_number("ELO_K_FACTOR", 32.0, float, errors)
+    if k_factor <= 0:
+        errors.append("ELO_K_FACTOR must be positive")
+    elif k_factor > 100:
+        warnings.append(f"ELO_K_FACTOR ({k_factor}) is unusually high")
+    config["elo_k_factor"] = k_factor
 
     # Environment type
     env = os.getenv("ENVIRONMENT", "development")
@@ -72,31 +79,31 @@ def validate_environment() -> dict[str, Any]:
 
     # Rate limiting configuration
     config["rate_limit_enabled"] = os.getenv("RATE_LIMIT_ENABLED", "false").lower() == "true"
-    config["rate_limit_requests"] = int(os.getenv("RATE_LIMIT_REQUESTS", "100"))
-    config["rate_limit_window"] = int(os.getenv("RATE_LIMIT_WINDOW", "60"))
+    config["rate_limit_requests"] = _read_number("RATE_LIMIT_REQUESTS", 100, int, errors)
+    config["rate_limit_window"] = _read_number("RATE_LIMIT_WINDOW", 60, int, errors)
 
     # Elo rating configuration
-    config["elo_initial_rating"] = float(os.getenv("ELO_INITIAL_RATING", "1500.0"))
+    config["elo_initial_rating"] = _read_number("ELO_INITIAL_RATING", 1500.0, float, errors)
 
     # UCB/MAB configuration
-    config["ucb_exploration_constant"] = float(os.getenv("UCB_EXPLORATION_CONSTANT", "1.414"))  # sqrt(2)
-    config["ucb_unexplored_weight"] = float(os.getenv("UCB_UNEXPLORED_WEIGHT", "1000.0"))
+    config["ucb_exploration_constant"] = _read_number("UCB_EXPLORATION_CONSTANT", 1.414, float, errors)  # sqrt(2)
+    config["ucb_unexplored_weight"] = _read_number("UCB_UNEXPLORED_WEIGHT", 1000.0, float, errors)
 
     # Pairing weights (should sum to 1.0)
-    config["pairing_ucb_weight"] = float(os.getenv("PAIRING_UCB_WEIGHT", "0.3"))
-    config["pairing_similarity_weight"] = float(os.getenv("PAIRING_SIMILARITY_WEIGHT", "0.4"))
-    config["pairing_random_weight"] = float(os.getenv("PAIRING_RANDOM_WEIGHT", "0.3"))
+    config["pairing_ucb_weight"] = _read_number("PAIRING_UCB_WEIGHT", 0.3, float, errors)
+    config["pairing_similarity_weight"] = _read_number("PAIRING_SIMILARITY_WEIGHT", 0.4, float, errors)
+    config["pairing_random_weight"] = _read_number("PAIRING_RANDOM_WEIGHT", 0.3, float, errors)
 
     # Rating similarity threshold for pairing bonus
-    config["pairing_rating_threshold"] = float(os.getenv("PAIRING_RATING_THRESHOLD", "200.0"))
+    config["pairing_rating_threshold"] = _read_number("PAIRING_RATING_THRESHOLD", 200.0, float, errors)
 
     # Recent comparison exclusion
-    config["recent_comparison_limit"] = int(os.getenv("RECENT_COMPARISON_LIMIT", "5"))
+    config["recent_comparison_limit"] = _read_number("RECENT_COMPARISON_LIMIT", 5, int, errors)
 
     # Authentication configuration
     config["auth_enabled"] = os.getenv("AUTH_ENABLED", "false").lower() == "true"
     config["secret_key"] = os.getenv("SECRET_KEY")
-    config["access_token_expire_minutes"] = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+    config["access_token_expire_minutes"] = _read_number("ACCESS_TOKEN_EXPIRE_MINUTES", 30, int, errors)
 
     if config["auth_enabled"] and not config["secret_key"]:
         errors.append("SECRET_KEY is required when AUTH_ENABLED=true")
