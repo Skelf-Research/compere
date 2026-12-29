@@ -41,8 +41,8 @@ Entity A (rating 1600) vs Entity B (rating 1400):
 
 ```python
 # Expected scores
-E_a = 1 / (1 + 10**((1400 - 1600) / 400))  # = 0.76
-E_b = 1 / (1 + 10**((1600 - 1400) / 400))  # = 0.24
+E_a = 1 / (1 + 10 ** ((1400 - 1600) / 400))  # = 0.76
+E_b = 1 / (1 + 10 ** ((1600 - 1400) / 400))  # = 0.24
 
 # If A wins (expected outcome)
 R_a_new = 1600 + 32 * (1 - 0.76)  # = 1608 (+8)
@@ -75,9 +75,9 @@ Standard Elo only handles win/loss. Compere supports ties:
 
 ```python
 if winner_id == entity1.id:
-    score_a, score_b = 1, 0      # Entity 1 wins
+    score_a, score_b = 1, 0  # Entity 1 wins
 elif winner_id == entity2.id:
-    score_a, score_b = 0, 1      # Entity 2 wins
+    score_a, score_b = 0, 1  # Entity 2 wins
 else:
     score_a, score_b = 0.5, 0.5  # Tie
 ```

@@ -110,10 +110,7 @@ def test_create_entity(db_session):
     from compere.modules.entity import create_entity
     from compere.modules.models import EntityCreate
 
-    entity = create_entity(
-        EntityCreate(name="Test", description="Test entity", image_urls=[]),
-        db_session
-    )
+    entity = create_entity(EntityCreate(name="Test", description="Test entity", image_urls=[]), db_session)
     assert entity.name == "Test"
     assert entity.rating == 1500.0
 ```
@@ -129,14 +126,7 @@ client = TestClient(app)
 
 def test_create_entity_api():
     """Test entity creation via API."""
-    response = client.post(
-        "/entities/",
-        json={
-            "name": "Test Entity",
-            "description": "A test",
-            "image_urls": []
-        }
-    )
+    response = client.post("/entities/", json={"name": "Test Entity", "description": "A test", "image_urls": []})
     assert response.status_code == 200
     data = response.json()
     assert data["name"] == "Test Entity"
@@ -150,8 +140,8 @@ def test_create_entity_validation():
         json={
             "name": "",  # Empty name should fail
             "description": "Test",
-            "image_urls": []
-        }
+            "image_urls": [],
+        },
     )
     assert response.status_code == 422
 ```
@@ -171,16 +161,9 @@ def test_login_success(db_session):
     from compere.modules.auth import create_user
     from compere.modules.models import UserCreate
 
-    create_user(
-        db_session,
-        UserCreate(username="testuser", password="testpass"),
-        is_superuser=True
-    )
+    create_user(db_session, UserCreate(username="testuser", password="testpass"), is_superuser=True)
 
-    response = client.post(
-        "/auth/token",
-        params={"username": "testuser", "password": "testpass"}
-    )
+    response = client.post("/auth/token", params={"username": "testuser", "password": "testpass"})
     assert response.status_code == 200
     assert "access_token" in response.json()
 ```
@@ -194,10 +177,7 @@ from unittest.mock import patch
 def test_with_mock():
     """Test with mocked dependency."""
     with patch("compere.modules.config.get_config") as mock_config:
-        mock_config.return_value = {
-            "environment": "test",
-            "elo_k_factor": 32.0
-        }
+        mock_config.return_value = {"environment": "test", "elo_k_factor": 32.0}
         # Test code that uses config
 ```
 
