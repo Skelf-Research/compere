@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Entity search treats `%` and `_` as literal characters (#15).
+
 ## [0.2.0] - 2024-12-XX
 
 ### 🚀 Major Features Added
