@@ -60,6 +60,32 @@ class TestComparisonCreation:
         assert response.status_code == 400
         assert "Selected entity must be one of the compared entities" in response.json()["detail"]
 
+    def test_create_comparison_self_comparison_rejected(self):
+        """Test rejecting a comparison of an entity with itself"""
+        entity = client.post(
+            "/entities/",
+            json={
+                "name": "Self Compare Entity",
+                "description": "Test",
+                "image_urls": [],
+            },
+        ).json()
+        before_ids = {c["id"] for c in client.get("/comparisons/").json()}
+
+        response = client.post(
+            "/comparisons/",
+            json={
+                "entity1_id": entity["id"],
+                "entity2_id": entity["id"],
+                "selected_entity_id": entity["id"],
+            },
+        )
+        assert response.status_code == 400
+        assert "itself" in response.json()["detail"].lower()
+
+        after_ids = {c["id"] for c in client.get("/comparisons/").json()}
+        assert after_ids == before_ids
+
     def test_create_comparison_success(self):
         """Test successful comparison creation"""
         # Create two entities
