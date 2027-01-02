@@ -36,8 +36,12 @@ def list_entities(
         query = db.query(Entity)
 
         if search:
-            search_term = f"%{search}%"
-            query = query.filter((Entity.name.ilike(search_term)) | (Entity.description.ilike(search_term)))
+            # Escape LIKE wildcards so that % and _ match literally
+            escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            search_term = f"%{escaped}%"
+            query = query.filter(
+                Entity.name.ilike(search_term, escape="\\") | Entity.description.ilike(search_term, escape="\\")
+            )
 
         entities = query.order_by(Entity.rating.desc()).offset(skip).limit(limit).all()
         return entities

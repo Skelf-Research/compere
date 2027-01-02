@@ -275,6 +275,25 @@ class TestEntitySearch:
         assert response_lower.status_code == 200
         assert response_upper.status_code == 200
 
+    @pytest.mark.parametrize(
+        ("search", "match", "other"),
+        [
+            ("a_b", "literal a_b", "literal axb"),
+            ("100%", "100% juice", "100 apples"),
+            ("c\\d", "literal c\\d", "literal cd"),
+        ],
+    )
+    def test_search_treats_wildcards_as_literal(self, search, match, other):
+        """Test that %, _ and backslash in a search match only themselves"""
+        for name in (match, other):
+            client.post("/entities/", json={"name": name, "description": "Plain", "image_urls": []})
+
+        response = client.get("/entities/", params={"search": search})
+        assert response.status_code == 200
+        names = [e["name"] for e in response.json()]
+        assert match in names
+        assert other not in names
+
     def test_search_no_results(self):
         """Test search with no matching results"""
         response = client.get("/entities/?search=NonExistentEntity123456789")
