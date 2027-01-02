@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from .modules.auth import router as AuthRouter
 from .modules.comparison import router as ComparisonRouter
-from .modules.config import get_config, get_cors_origins
+from .modules.config import get_config, get_cors_origins, redact_database_url
 from .modules.database import Base, engine, get_db
 from .modules.entity import router as EntityRouter
 from .modules.mab import router as MABRouter
@@ -114,7 +114,7 @@ async def startup_event():
     """Application startup event"""
     logger.info("Starting Compere application")
     logger.info(f"Environment: {config.get('environment')}")
-    logger.info(f"Database: {config.get('database_url')}")
+    logger.info(f"Database: {redact_database_url(config.get('database_url', ''))}")
     logger.info(f"ELO K-factor: {config.get('elo_k_factor')}")
 
     # Create database tables

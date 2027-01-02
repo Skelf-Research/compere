@@ -289,3 +289,43 @@ class TestGetConfig:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+class TestRedactDatabaseUrl:
+    """The database password must never appear in logs or error messages."""
+
+    @pytest.mark.parametrize(
+        "url,expected",
+        [
+            ("postgresql://user:s3cret@db:5432/compere", "postgresql://user:***@db:5432/compere"),
+            ("mysql://user:p%40ss@host/db?ssl=true", "mysql://user:***@host/db?ssl=true"),
+            ("postgresql://user:p@ss@host/db", "postgresql://user:***@host/db"),
+            ("postgresql://user@host/db", "postgresql://user@host/db"),
+            ("sqlite:///./compere.db", "sqlite:///./compere.db"),
+            ("not a url", "not a url"),
+        ],
+    )
+    def test_redacts_password(self, url, expected):
+        assert config_module.redact_database_url(url) == expected
+
+    def test_invalid_url_error_does_not_include_password(self):
+        with patch.dict(os.environ, {"DATABASE_URL": "postgres+bad://user:s3cret@db/x"}, clear=True):
+            config = config_module.validate_environment()
+        errors = " ".join(config["validation_errors"])
+        assert "Invalid DATABASE_URL" in errors
+        assert "s3cret" not in errors
+
+    def test_startup_log_does_not_include_password(self, caplog):
+        import asyncio
+
+        import compere.main as main_module
+
+        fake_config = {"environment": "test", "database_url": "postgresql://user:s3cret@db/x", "elo_k_factor": 32}
+        with (
+            patch.object(main_module, "config", fake_config),
+            patch.object(main_module.Base.metadata, "create_all"),
+            caplog.at_level(logging.INFO),
+        ):
+            asyncio.run(main_module.startup_event())
+        assert "s3cret" not in caplog.text
+        assert "postgresql://user:***@db/x" in caplog.text
