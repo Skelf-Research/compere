@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Non-numeric values for numeric settings are reported as configuration errors instead of crashing (#17).
+
 ## [0.2.0] - 2024-12-XX
 
 ### 🚀 Major Features Added
