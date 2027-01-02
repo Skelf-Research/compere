@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Export comparison preferences as JSON Lines.
+
+### Changed
+- Packaging and CI moved to uv; the web UI and demo were updated.
+
 ## [0.2.0] - 2024-12-XX
 
 ### 🚀 Major Features Added

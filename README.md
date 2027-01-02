@@ -304,6 +304,12 @@ uv run pytest
 uvx ruff check .
 ```
 
+### Releasing
+
+1. Bump `version` in `pyproject.toml` and move the `## [Unreleased]` entries in `CHANGELOG.md` into a new `## [X.Y.Z] - YYYY-MM-DD` section.
+2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The Release workflow creates a **draft** GitHub Release with that changelog section as its notes (it fails if the section is missing).
+3. Publish the draft on the Releases page; that starts the PyPI publish workflow.
+
 ---
 
 ## License
@@ -326,4 +332,4 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 **Related projects:** [l0l1](https://l0l1.skelfresearch.com) (AI SQL co-pilot) · [mpl](https://mpl.skelfresearch.com) (agent-comms contracts) · [savanty](https://savanty.skelfresearch.com) (English→constraint solver)
 
-<sub>Released under MIT / Apache-2.0. © Skelf Research Limited.</sub>
+<sub>Released under the MIT License. © Skelf Research Limited.</sub>
