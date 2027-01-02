@@ -161,6 +161,20 @@ GET /comparisons/
 GET /comparisons/{comparison_id}
 ```
 
+### Export Preference Pairs
+
+```http
+GET /comparisons/export?format=jsonl&prompt=Which%20answer%3F
+```
+
+Streams one UTF-8 JSON object per comparison line (`application/x-ndjson`),
+with `prompt`, `chosen`, `rejected`, `chosen_id`, `rejected_id` and
+`created_at`. Entities missing from the database stay as ids with empty text,
+so a comparison is not dropped. See
+[`examples/duckdb_preference_check`](../examples/duckdb_preference_check/README.md)
+for an offline DuckDB check that counts complete and incomplete pairs without
+printing answer text.
+
 ### Get Next Comparison (Similarity-based)
 
 ```http

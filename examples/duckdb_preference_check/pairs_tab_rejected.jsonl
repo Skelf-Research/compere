@@ -1,0 +1,3 @@
+{"prompt":"","chosen":"Café\nau lait (DUMMY_ANSWER_SENTINEL)","rejected":"Second answer","chosen_id":1,"rejected_id":2,"created_at":"2026-01-02T12:30:00"}
+{"prompt":"","chosen":"Second answer","rejected":"Café\nau lait (DUMMY_ANSWER_SENTINEL)","chosen_id":2,"rejected_id":1,"created_at":"2026-01-02T12:31:00"}
+{"prompt":"","chosen":"Remaining answer","rejected":"\t","chosen_id":1,"rejected_id":2,"created_at":null}
