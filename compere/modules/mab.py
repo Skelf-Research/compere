@@ -191,7 +191,7 @@ def get_mab_next_comparison(db: Session = Depends(get_db)):
 @router.post("/mab/update", response_model=MessageResponse)
 def update_mab(comparison_id: int, db: Session = Depends(get_db)):
     """Update MAB state based on comparison result"""
-    comparison = db.query(Comparison).get(comparison_id)
+    comparison = db.get(Comparison, comparison_id)
     if not comparison:
         raise HTTPException(status_code=404, detail="Comparison not found")
 

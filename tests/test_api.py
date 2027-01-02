@@ -146,6 +146,12 @@ class TestAPIEndpoints:
         else:
             pytest.fail(f"Unexpected status code: {response.status_code}")
 
+    def test_mab_update_missing_comparison(self):
+        response = client.post("/mab/update", params={"comparison_id": 999999})
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Comparison not found"
+
     def test_mab_next_comparison(self):
         """Test MAB next comparison endpoint"""
         response = client.get("/mab/next_comparison")
