@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- `POST /comparisons/` rejects comparing an entity with itself (#14).
+
 ## [0.2.0] - 2024-12-XX
 
 ### 🚀 Major Features Added

@@ -43,6 +43,9 @@ async def create_comparison(
         if not entity2:
             handle_not_found("Entity", comparison.entity2_id)
 
+        if comparison.entity1_id == comparison.entity2_id:
+            handle_validation_error("An entity cannot be compared with itself")
+
         # Validate selected entity
         if comparison.selected_entity_id not in [comparison.entity1_id, comparison.entity2_id]:
             handle_validation_error("Selected entity must be one of the compared entities")

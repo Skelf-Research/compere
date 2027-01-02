@@ -30,6 +30,20 @@ class TestComparisonCreation:
         assert response.status_code == 404
         assert "not found" in response.json()["detail"]
 
+    def test_self_comparison_is_not_saved(self):
+        entity = client.post("/entities/", json={"name": "Solo", "description": "Test", "image_urls": []})
+        assert entity.status_code == 200
+        entity_id = entity.json()["id"]
+        response = client.post(
+            "/comparisons/",
+            json={"entity1_id": entity_id, "entity2_id": entity_id, "selected_entity_id": entity_id},
+        )
+        assert response.status_code == 400
+        assert "itself" in response.json()["detail"]
+        history = client.get("/comparisons/", params={"entity_id": entity_id})
+        assert history.status_code == 200
+        assert history.json() == []
+
     def test_create_comparison_invalid_selected_entity(self):
         """Test creating comparison with invalid selected entity"""
         # Create two entities first
