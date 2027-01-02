@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.sql import func
 
@@ -59,7 +59,8 @@ class EntityCreate(BaseModel):
     description: str
     image_urls: list[str]
 
-    @validator("name")
+    @field_validator("name")
+    @classmethod
     def validate_name(cls, v):
         if not v or not v.strip():
             raise ValueError("Name cannot be empty")
@@ -67,13 +68,15 @@ class EntityCreate(BaseModel):
             raise ValueError("Name cannot exceed 200 characters")
         return v.strip()
 
-    @validator("description")
+    @field_validator("description")
+    @classmethod
     def validate_description(cls, v):
         if v and len(v) > 1000:
             raise ValueError("Description cannot exceed 1000 characters")
         return v or ""
 
-    @validator("image_urls")
+    @field_validator("image_urls")
+    @classmethod
     def validate_image_urls(cls, v):
         if not isinstance(v, list):
             raise ValueError("Image URLs must be a list")
@@ -92,8 +95,7 @@ class EntityOut(BaseModel):
     image_urls: list[str]
     rating: float
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class EntityUpdate(BaseModel):
@@ -101,7 +103,8 @@ class EntityUpdate(BaseModel):
     description: str | None = None
     image_urls: list[str] | None = None
 
-    @validator("name")
+    @field_validator("name")
+    @classmethod
     def validate_name(cls, v):
         if v is not None:
             if not v or not v.strip():
@@ -111,13 +114,15 @@ class EntityUpdate(BaseModel):
             return v.strip()
         return v
 
-    @validator("description")
+    @field_validator("description")
+    @classmethod
     def validate_description(cls, v):
         if v is not None and len(v) > 1000:
             raise ValueError("Description cannot exceed 1000 characters")
         return v
 
-    @validator("image_urls")
+    @field_validator("image_urls")
+    @classmethod
     def validate_image_urls(cls, v):
         if v is not None:
             if not isinstance(v, list):
@@ -143,8 +148,7 @@ class ComparisonOut(BaseModel):
     selected_entity_id: int
     created_at: datetime | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MessageResponse(BaseModel):
@@ -172,8 +176,7 @@ class UserOut(UserBase):
     disabled: bool
     is_superuser: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserInDB(UserOut):

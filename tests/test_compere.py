@@ -59,8 +59,8 @@ def sample_entities(db_session):
         name="Restaurant B", description="A casual dining spot", image_urls=["http://example.com/b.jpg"]
     )
 
-    db_entity1 = Entity(**entity1.dict())
-    db_entity2 = Entity(**entity2.dict())
+    db_entity1 = Entity(**entity1.model_dump())
+    db_entity2 = Entity(**entity2.model_dump())
 
     db_session.add(db_entity1)
     db_session.add(db_entity2)
@@ -80,7 +80,7 @@ class TestEntityOperations:
             name="Test Restaurant", description="A test restaurant", image_urls=["http://example.com/test.jpg"]
         )
 
-        entity = Entity(**entity_data.dict())
+        entity = Entity(**entity_data.model_dump())
         db_session.add(entity)
         db_session.commit()
         db_session.refresh(entity)
@@ -139,7 +139,7 @@ class TestComparisons:
 
         comparison_data = ComparisonCreate(entity1_id=entity1.id, entity2_id=entity2.id, selected_entity_id=entity1.id)
 
-        comparison = Comparison(**comparison_data.dict())
+        comparison = Comparison(**comparison_data.model_dump())
         db_session.add(comparison)
         db_session.commit()
         db_session.refresh(comparison)
