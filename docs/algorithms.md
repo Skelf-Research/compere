@@ -138,9 +138,9 @@ Standard Elo only handles win/loss. Compere supports ties:
 
 ```python
 if winner_id == entity1.id:
-    score_a, score_b = 1, 0      # Entity 1 wins
+    score_a, score_b = 1, 0  # Entity 1 wins
 elif winner_id == entity2.id:
-    score_a, score_b = 0, 1      # Entity 2 wins
+    score_a, score_b = 0, 1  # Entity 2 wins
 else:
     score_a, score_b = 0.5, 0.5  # Tie
 ```
@@ -159,7 +159,7 @@ Entities with zero comparisons receive infinite UCB score:
 
 ```python
 if state.count == 0:
-    ucb_scores[state.entity_id] = float('inf')  # Prioritize exploration
+    ucb_scores[state.entity_id] = float("inf")  # Prioritize exploration
 else:
     ucb_scores[state.entity_id] = state.value + sqrt(2 * log(total_count) / state.count)
 ```
@@ -174,7 +174,7 @@ Standard UCB greedily selects the highest-scoring arm. Compere uses weighted ran
 weights = []
 for entity in entities:
     score = ucb_scores.get(entity.id, 0)
-    if score == float('inf'):
+    if score == float("inf"):
         weights.append(1000.0)  # High weight for unexplored
     else:
         weights.append(max(score, 0.1))
@@ -197,13 +197,13 @@ After selecting the first entity, the second is chosen using a composite score:
 ```python
 for entity in remaining_entities:
     score = 0
-    score += ucb_scores.get(entity.id, 0) * 0.3          # Exploration
+    score += ucb_scores.get(entity.id, 0) * 0.3  # Exploration
 
     rating_diff = abs(entity1.rating - entity.rating)
     if rating_diff < 200:
-        score += (200 - rating_diff) / 200 * 0.4        # Similarity bonus
+        score += (200 - rating_diff) / 200 * 0.4  # Similarity bonus
 
-    score += random.random() * 0.3                       # Variety
+    score += random.random() * 0.3  # Variety
 ```
 
 **Rating similarity** preference (within 200 points) creates more informative comparisons—comparing a 1600 vs 1580 rated entity is more useful than 1600 vs 1200.
@@ -213,9 +213,13 @@ for entity in remaining_entities:
 Avoids re-comparing the same pairs repeatedly:
 
 ```python
-recent_comparisons = db.query(Comparison).filter(
-    (Comparison.entity1_id == entity1.id) | (Comparison.entity2_id == entity1.id)
-).order_by(Comparison.created_at.desc()).limit(5).all()
+recent_comparisons = (
+    db.query(Comparison)
+    .filter((Comparison.entity1_id == entity1.id) | (Comparison.entity2_id == entity1.id))
+    .order_by(Comparison.created_at.desc())
+    .limit(5)
+    .all()
+)
 
 # Exclude recently compared opponents
 non_recent = [e for e in remaining if e.id not in recent_opponent_ids]

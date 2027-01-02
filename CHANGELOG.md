@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Declare `bcrypt` so password hashing works on Python 3.13 and on systems without a bcrypt-capable `crypt` (#18).
+- CI lint uses the ruff version locked in `uv.lock` (#19), and `twine check` accepts the wheel's metadata (#20).
+
 ## [0.2.0] - 2024-12-XX
 
 ### 🚀 Major Features Added

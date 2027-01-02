@@ -42,11 +42,12 @@ from compere.modules.models import EntityCreate
 from compere.modules.entity import create_entity
 
 # Create an entity
-entity = create_entity(EntityCreate(
-    name="Product A",
-    description="Our flagship product",
-    image_urls=["https://example.com/product-a.jpg"]
-), db)
+entity = create_entity(
+    EntityCreate(
+        name="Product A", description="Our flagship product", image_urls=["https://example.com/product-a.jpg"]
+    ),
+    db,
+)
 
 print(f"Created: {entity.name} (ID: {entity.id}, Rating: {entity.rating})")
 ```
@@ -69,11 +70,7 @@ results = get_entities(db, search="Product")
 from compere.modules.models import EntityUpdate
 from compere.modules.entity import update_entity
 
-updated = update_entity(
-    entity_id=1,
-    entity_update=EntityUpdate(description="Updated description"),
-    db=db
-)
+updated = update_entity(entity_id=1, entity_update=EntityUpdate(description="Updated description"), db=db)
 ```
 
 ### Delete Entity
@@ -93,11 +90,14 @@ from compere.modules.models import ComparisonCreate
 from compere.modules.comparison import create_comparison
 
 # User preferred entity1 over entity2
-comparison = create_comparison(ComparisonCreate(
-    entity1_id=1,
-    entity2_id=2,
-    selected_entity_id=1  # entity1 won
-), db)
+comparison = create_comparison(
+    ComparisonCreate(
+        entity1_id=1,
+        entity2_id=2,
+        selected_entity_id=1,  # entity1 won
+    ),
+    db,
+)
 
 # Ratings are automatically updated
 ```
@@ -204,11 +204,7 @@ comparisons_data = [
 ]
 
 for e1, e2, winner in comparisons_data:
-    create_comparison(ComparisonCreate(
-        entity1_id=e1,
-        entity2_id=e2,
-        selected_entity_id=winner
-    ), db)
+    create_comparison(ComparisonCreate(entity1_id=e1, entity2_id=e2, selected_entity_id=winner), db)
 
 # Show rankings
 print("Final Rankings:")
@@ -244,6 +240,7 @@ from compere.modules.rating import get_ratings
 
 app = Flask(__name__)
 
+
 @app.route("/leaderboard")
 def leaderboard():
     db = SessionLocal()
@@ -262,10 +259,7 @@ import pandas as pd
 from compere.modules.rating import get_ratings
 
 ratings = get_ratings(db)
-df = pd.DataFrame([
-    {"name": e.name, "rating": e.rating, "id": e.id}
-    for e in ratings
-])
+df = pd.DataFrame([{"name": e.name, "rating": e.rating, "id": e.id} for e in ratings])
 df.plot(x="name", y="rating", kind="bar", title="Entity Rankings")
 ```
 
@@ -281,20 +275,20 @@ from compere.modules.comparison import create_comparison
 with open("entities.csv") as f:
     reader = csv.DictReader(f)
     for row in reader:
-        create_entity(EntityCreate(
-            name=row["name"],
-            description=row["description"]
-        ), db)
+        create_entity(EntityCreate(name=row["name"], description=row["description"]), db)
 
 # Load comparisons from CSV
 with open("comparisons.csv") as f:
     reader = csv.DictReader(f)
     for row in reader:
-        create_comparison(ComparisonCreate(
-            entity1_id=int(row["entity1_id"]),
-            entity2_id=int(row["entity2_id"]),
-            selected_entity_id=int(row["winner_id"])
-        ), db)
+        create_comparison(
+            ComparisonCreate(
+                entity1_id=int(row["entity1_id"]),
+                entity2_id=int(row["entity2_id"]),
+                selected_entity_id=int(row["winner_id"]),
+            ),
+            db,
+        )
 ```
 
 ## Error Handling

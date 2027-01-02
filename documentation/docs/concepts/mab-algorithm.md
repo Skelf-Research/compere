@@ -40,7 +40,7 @@ New entities have $n_i = 0$, which would make UCB undefined. Compere handles thi
 
 ```python
 if state.count == 0:
-    ucb_scores[state.entity_id] = float('inf')  # Prioritize exploration
+    ucb_scores[state.entity_id] = float("inf")  # Prioritize exploration
 else:
     ucb_scores[state.entity_id] = state.value + c * sqrt(2 * log(n) / n_i)
 ```
@@ -76,7 +76,7 @@ Standard UCB greedily selects the highest-scoring arm. Compere uses weighted ran
 weights = []
 for entity in entities:
     score = ucb_scores.get(entity.id, 0)
-    if score == float('inf'):
+    if score == float("inf"):
         weights.append(1000.0)  # High weight for unexplored
     else:
         weights.append(max(score, 0.1))

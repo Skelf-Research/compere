@@ -106,12 +106,8 @@ sushi = create_entity(db, EntityCreate(name="Sushi", description="Fresh and heal
 tacos = create_entity(db, EntityCreate(name="Tacos", description="Mexican street food"))
 
 # Record comparisons (pizza beats sushi, tacos beat pizza)
-create_comparison(ComparisonCreate(
-    entity1_id=pizza.id, entity2_id=sushi.id, selected_entity_id=pizza.id
-), db)
-create_comparison(ComparisonCreate(
-    entity1_id=pizza.id, entity2_id=tacos.id, selected_entity_id=tacos.id
-), db)
+create_comparison(ComparisonCreate(entity1_id=pizza.id, entity2_id=sushi.id, selected_entity_id=pizza.id), db)
+create_comparison(ComparisonCreate(entity1_id=pizza.id, entity2_id=tacos.id, selected_entity_id=tacos.id), db)
 
 # Get rankings
 for entity in get_ratings(db):
