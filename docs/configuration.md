@@ -69,6 +69,7 @@ Weights should sum to 1.0 for consistent behavior.
 |----------|---------|-------------|
 | `AUTH_ENABLED` | `false` | Enable JWT authentication |
 | `SECRET_KEY` | (required if auth enabled) | JWT signing secret |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` | JWT access token lifetime in minutes |
 
 When authentication is enabled:
 ```bash
@@ -80,6 +81,14 @@ Generate a secure secret:
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
+
+### CORS
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `CORS_ORIGINS` | `*` in `development`, empty (no origins) otherwise | Comma-separated list of allowed CORS origins |
+
+If `CORS_ORIGINS` is unset, all origins are allowed in `development`, but no origins are allowed in `staging`/`production`, so a UI served from another origin will stop working until you set it explicitly, for example `CORS_ORIGINS=https://myapp.com,https://admin.myapp.com`.
 
 ### Rate Limiting
 
@@ -132,6 +141,10 @@ RECENT_COMPARISON_LIMIT=5
 # Authentication
 AUTH_ENABLED=false
 SECRET_KEY=change-me-in-production
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+
+# CORS (required in staging/production if the UI is on another origin)
+CORS_ORIGINS=
 
 # Rate Limiting
 RATE_LIMIT_ENABLED=false
