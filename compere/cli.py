@@ -3,6 +3,7 @@ import uvicorn
 
 
 @click.command()
+@click.version_option(package_name="compere", prog_name="compere")
 @click.option("--host", default="127.0.0.1", help="Host to bind the server to")
 @click.option("--port", default=8090, help="Port to bind the server to")
 @click.option("--reload", is_flag=True, help="Enable auto-reload on code changes")

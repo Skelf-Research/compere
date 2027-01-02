@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 # Add the compere package to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from compere import __version__
 from compere.main import app
 
 client = TestClient(app)
@@ -18,6 +19,11 @@ client = TestClient(app)
 
 class TestAPIEndpoints:
     """Test API endpoint availability and basic functionality"""
+
+    def test_health_reports_package_version(self):
+        response = client.get("/health")
+        assert response.status_code == 200
+        assert response.json()["version"] == __version__
 
     def test_root_endpoint(self):
         """Test that the app is accessible"""

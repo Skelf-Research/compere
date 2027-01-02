@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from . import __version__
 from .modules.auth import router as AuthRouter
 from .modules.comparison import router as ComparisonRouter
 from .modules.config import get_config, get_cors_origins
@@ -33,7 +34,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="Compere",
     description="An advanced comparative rating system that leverages Multi-Armed Bandit (MAB) algorithms and Elo ratings to provide fair and efficient entity comparisons.",
-    version="0.1.0",
+    version=__version__,
 )
 
 # Add CORS middleware with configurable origins
